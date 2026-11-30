@@ -11,8 +11,50 @@ A font finder dressed as a calligrapher's desk. More than 2,000 free fonts from 
 
 ## Run it
 
+### Setting up
+
+You need:
+
+- [Node.js](https://nodejs.org) 22.13 or newer, which includes npm. CI and Vercel use Node 26 (the version in `.nvmrc`); with [nvm](https://github.com/nvm-sh/nvm), `nvm install && nvm use` picks it. Check with `node -v`.
+- [Git](https://git-scm.com).
+- For the tests only: the Playwright browsers (step 4).
+
+1. Get the code. To contribute, fork the repository on GitHub first and clone your fork:
+
+   ```bash
+   git clone https://github.com/<your-username>/WashiType.git
+   cd WashiType
+   ```
+
+2. Install the dependencies. `npm ci` installs the exact versions in `package-lock.json`, the same as CI:
+
+   ```bash
+   npm ci
+   ```
+
+3. Start the development server, then open http://localhost:5173:
+
+   ```bash
+   npm run dev
+   ```
+
+   The font catalog (`public/fonts.json`) is in the repository, so there's nothing to build first. The service worker and error reporting only run in the production build.
+
+4. Run the same checks as CI before opening a pull request. Install the browsers once, then:
+
+   ```bash
+   npx playwright install chromium firefox webkit
+   npm run lint && npm run vendor:check && npm run build && npm test
+   ```
+
+   For a quicker run in Chromium only: `npm run build && npx playwright test --project=chromium`.
+
+`npm run build` fetches the latest font lists from Google Fonts, Fontshare and Fontsource. Without a connection it says "using the snapshot" and builds from the copies in `data/` instead, which is fine for working on the site. If a build changes `public/fonts.json`, `public/downloads.json` or `public/font-index.bin` and your change isn't about the catalog, leave those files out of your commit (`git restore public/`).
+
+### All commands
+
 ```bash
-npm install
+npm ci             # install the exact dependency versions
 npm run dev        # http://localhost:5173
 npm run build      # refreshes the font catalog, then builds dist/
 npm run preview    # serves the production build on http://localhost:4173
